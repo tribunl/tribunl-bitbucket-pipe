@@ -1,0 +1,55 @@
+# Tribunl Verdict pipe metadata (staging, not published).
+# The image and repository below are placeholders: no Docker Hub
+# image, Bitbucket pipe repository, or marketplace listing exists
+# yet. Publishing needs its own founder yes at each step. See
+# README.md and build-report.md.
+name: Tribunl Verdict
+image: tribunl/tribunl-bitbucket-pipe:0.1.0
+category: Code quality
+description: Judge delivered work with Tribunl and gate a later step on a signed complete or reject verdict.
+repository: https://bitbucket.org/tribunl/tribunl-bitbucket-pipe
+maintainer:
+  name: Tribunl
+  website: https://thetribunl.com
+vendor:
+  name: Tribunl
+  website: https://thetribunl.com
+tags:
+  - tribunl
+  - verdict
+  - pay-on-complete
+  - code-quality
+  - gate
+variables:
+  - name: TRIBUNL_API_KEY
+    default: '${TRIBUNL_API_KEY}'
+  - name: BRIEF
+  - name: BRIEF_FILE
+  - name: CHECKLIST_ID
+  - name: JOB_TYPE
+  - name: RUBRIC
+  - name: DELIVERABLE
+  - name: DELIVERABLE_FILE
+  - name: MODE
+    default: 'fail-closed'
+  - name: FINALITY
+    default: 'appeal-window'
+  - name: APPEAL_WAIVED
+    default: 'false'
+  - name: JOB_VALUE_USD
+    default: '100'
+  - name: AGREEMENT_ID
+  - name: IDEMPOTENCY_KEY
+  - name: PRIOR_RECEIPT_FILE
+  - name: POLL_TIMEOUT_SECONDS
+    default: '600'
+  - name: POLL_INTERVAL_SECONDS
+    default: '5'
+  - name: RECEIPT_FILE
+    default: 'tribunl-receipt.json'
+  - name: OUTPUT_FILE
+    default: 'tribunl-output.env'
+  - name: BASE_URL
+    default: 'https://a2a.thetribunl.com'
+  - name: DEBUG
+    default: 'false'

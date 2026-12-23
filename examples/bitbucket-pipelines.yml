@@ -1,0 +1,91 @@
+# Example consumer pipeline: Pay on Complete in Bitbucket Pipelines.
+#
+# STAGING EXAMPLE. The pipe is not published yet: there is no public
+# Docker image, no Bitbucket pipe repository, and no marketplace
+# listing, so the pipe reference below is a placeholder and this
+# file will not run as-is today.
+#
+# Shape: build step produces the deliverable, the Tribunl pipe step
+# judges it, and the deploy step runs only when the gate passes.
+# In fail-closed mode (the default) the pipe exits nonzero on
+# anything that is not a final signed complete, the step fails, and
+# Bitbucket stops the pipeline by default, so deploy never runs.
+#
+# Finality defaults to the 48 hour appeal window: complete inside
+# the window is pending-finality and the gate fails. Rerun after
+# the appeal deadline with the receipt artifact restored and
+# PRIOR_RECEIPT_FILE set (or set FINALITY: immediate up front, or
+# APPEAL_WAIVED: 'true' with a real waiver) to finalize without
+# re-judging or a new charge. This example uses immediate finality
+# so the deploy step can follow in the same pipeline; only choose
+# that when the parties agreed complete releases at once.
+#
+# Setup: save a Tribunl API key as a secured repository or
+# workspace variable named TRIBUNL_API_KEY. Replace the deploy step
+# with your own rail or deploy code. Tribunl never holds job funds;
+# the release step is yours, and it must dedupe on the idempotency
+# key in tribunl-output.env so a pipeline rerun cannot pay twice.
+
+image: node:20
+
+pipelines:
+  default:
+    - step:
+        name: Build
+        script:
+          - npm ci
+          - npm run build
+          # The deliverable the judge will check. Write the output
+          # under review to a file the gate step can read.
+          - mkdir -p dist
+          - cp build/output.txt dist/output.txt
+        artifacts:
+          - dist/output.txt
+
+    - step:
+        name: Tribunl verdict gate
+        script:
+          - pipe: docker://tribunl/tribunl-bitbucket-pipe:0.1.0
+            variables:
+              TRIBUNL_API_KEY: $TRIBUNL_API_KEY
+              BRIEF_FILE: 'docs/checklist.md'
+              DELIVERABLE_FILE: 'dist/output.txt'
+              CHECKLIST_ID: 'core-code'
+              MODE: 'fail-closed'
+              # Default finality is appeal-window. Immediate is
+              # explicit opt-in chosen before judging: it releases
+              # on complete, and a later appeal cannot pull money
+              # back.
+              FINALITY: 'immediate'
+              # Optional: your agreement id. The commit is bound
+              # into the derived idempotency key automatically.
+              AGREEMENT_ID: 'release-agreement'
+        artifacts:
+          - tribunl-receipt.json
+          - tribunl-output.env
+
+    # Runs only when the gate step passed, which in fail-closed
+    # mode means a final signed complete verdict. The env file
+    # check below is belt and braces: anything other than the
+    # exact string true holds, including a missing file.
+    - step:
+        name: Deploy
+        deployment: production
+        script:
+          - |
+            if [ ! -f tribunl-output.env ]; then
+              echo "Held: no Tribunl output file. Not deploying."
+              exit 1
+            fi
+            set -a
+            . ./tribunl-output.env
+            set +a
+            if [ "$TRIBUNL_RELEASABLE" != "true" ]; then
+              echo "Held: state=${TRIBUNL_STATE:-unknown} reason=${TRIBUNL_REASON:-unknown}. Not deploying."
+              exit 1
+            fi
+            echo "Deploying for agreement $TRIBUNL_IDEMPOTENCY_KEY"
+            # Replace with your deploy or rail call, passing the
+            # idempotency key so a retry or pipeline rerun cannot
+            # pay or deploy twice, for example:
+            # ./scripts/deploy.sh "$TRIBUNL_IDEMPOTENCY_KEY"

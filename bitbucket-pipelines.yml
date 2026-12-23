@@ -1,0 +1,16 @@
+# Pipe repository pipeline (staging, not published).
+#
+# Test only. This file deliberately has no Docker Hub push, no tag,
+# and no publish step: publishing the image, creating the pipe
+# repository, and any marketplace submission each need their own
+# founder yes. The mock tests make no network call to Tribunl and
+# spend nothing.
+image: node:20
+
+pipelines:
+  default:
+    - step:
+        name: Mock tests and syntax checks
+        script:
+          - npm test
+          - npm run check

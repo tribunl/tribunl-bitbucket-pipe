@@ -1,0 +1,18 @@
+{
+  "description": "Bitbucket Pipelines pipe that judges delivered work with Tribunl and gates a later step on a Pay on Complete releasable signal.",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "main": "pipe/tribunl.js",
+  "name": "tribunl-bitbucket-pipe",
+  "scripts": {
+    "check": "node --check pipe/tribunl.js && node --check test/tribunl.test.js",
+    "test": "node --test"
+  },
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tribunl/tribunl-bitbucket-pipe"
+  }
+}
