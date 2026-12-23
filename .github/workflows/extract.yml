@@ -1,0 +1,42 @@
+name: extract-staged-contents
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract staged contents for this repository
+        env:
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          set -eux
+          tar tzf publish-20261222.tar.gz
+          mkdir -p /tmp/staged
+          tar xzf publish-20261222.tar.gz -C /tmp/staged
+          find /tmp/staged -maxdepth 5 -print | sort
+          SRC=$(find /tmp/staged -type d -name "$REPO" -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          if [ -z "$SRC" ]; then
+            case "$REPO" in
+              *eval*) PAT='*eval*' ;;
+              *bitbucket*) PAT='*bitbucket*' ;;
+              *) PAT="$REPO" ;;
+            esac
+            SRC=$(find /tmp/staged -type d -iname "$PAT" -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          fi
+          echo "SRC=$SRC"
+          test -n "$SRC"
+          test -f "$SRC/README.md"
+          cp -a "$SRC"/. ./
+          rm -f publish-20261222.tar.gz .github/workflows/extract.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Publish prepared contents from publish-20261222'
+          git push
