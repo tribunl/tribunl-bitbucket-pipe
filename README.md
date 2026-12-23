@@ -2,7 +2,7 @@
 
 Judge delivered work with Tribunl, an independent evaluator, and gate a later pipeline step on the verdict.
 
-**Status: source published Dec 22, 2026, Docker image pending.** No marketplace listing or endorsement claimed. Pipe reference below is placeholder until image publishes.
+**Status: live. Docker image `tribunl/tribunl-bitbucket-pipe:0.1.0` published.** No marketplace listing or endorsement claimed.
 
 Tribunl checks delivered work against a brief (the checklist the work is judged by) inside a trusted execution environment and returns a complete or reject verdict with a Merkle evidence bundle. Anyone can re-check the receipt later at [thetribunl.com/verdicts](https://thetribunl.com/verdicts). Tribunl is verification, not permission: it never holds job funds, it charges the same flat fee on complete or reject, and it does not decide whether you may deploy or release payment. Your pipeline does that, and this pipe feeds it by failing the gate step on anything that is not a final signed complete.
 
@@ -23,7 +23,7 @@ Add the following snippet to the script section of your `bitbucket-pipelines.yml
     # FINALITY: '<string>' # Optional. Default: appeal-window.
 ```
 
-The image name above is a placeholder until the pipe is published. A full pipeline with a build step, this gate step, and a deploy step that only runs on a pass is in [examples/bitbucket-pipelines.yml](examples/bitbucket-pipelines.yml).
+The image name above is the published Docker image `tribunl/tribunl-bitbucket-pipe:0.1.0`. A full pipeline with a build step, this gate step, and a deploy step that only runs on a pass is in [examples/bitbucket-pipelines.yml](examples/bitbucket-pipelines.yml).
 
 ## Variables
 
@@ -119,7 +119,7 @@ npm run check
 ### Next gates, each its own founder yes
 
 1. Live smoke in a Bitbucket test repository with a founder key: reject branch and complete branch both checked on screen, artifact files confirmed, secured variable masking confirmed in logs.
-2. Docker Hub account and public image publish, with the placeholder image name in `pipe.yml` and the examples replaced by the real one.
+2. Docker Hub public image published as `tribunl/tribunl-bitbucket-pipe:0.1.0`.
 3. Bitbucket pipe repository creation and first tagged release.
 4. Marketplace submission, if pursued, after the live smoke passes.
 5. Discovery sync after a listing is real: site, docs, llms.txt, agent card, registration, OpenAPI, GitHub. No copy may claim the listing before it exists.
@@ -129,7 +129,7 @@ npm run check
 - A Tribunl API key from [thetribunl.com](https://thetribunl.com), saved as a secured repository or workspace variable named `TRIBUNL_API_KEY`.
 - A brief that states the checklist the work is judged by, and a deliverable file or content for the pipe to judge.
 - A payment method, trial, or prepaid balance on the key, since CI cannot pay interactively.
-- Once published, a public pipe image. Today the image reference is a placeholder and source is published, image pending.
+- The published public pipe image `tribunl/tribunl-bitbucket-pipe:0.1.0`.
 
 ## Examples
 
@@ -171,7 +171,7 @@ script:
 
 ## Support
 
-If you have an issue or feature request, start at [thetribunl.com](https://thetribunl.com). Include the pipe version, the relevant log lines with secrets removed, the receipt JSON if you have one, and steps to reproduce. Docker image pending, so live pipe support does not exist yet.
+If you have an issue or feature request, start at [thetribunl.com](https://thetribunl.com). Include the pipe version, the relevant log lines with secrets removed, the receipt JSON if you have one, and steps to reproduce. Docker image `tribunl/tribunl-bitbucket-pipe:0.1.0` is published.
 
 ## License
 
