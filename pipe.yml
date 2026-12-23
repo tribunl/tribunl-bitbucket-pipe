@@ -4,7 +4,7 @@
 # yet. Publishing needs its own founder yes at each step. See
 # README.md and build-report.md.
 name: Tribunl Verdict
-image: tribunl/tribunl-bitbucket-pipe:0.1.0
+image: docker://tribunl/tribunl-bitbucket-pipe:0.1.0
 category: Code quality
 description: Judge delivered work with Tribunl and gate a later step on a signed complete or reject verdict.
 repository: https://bitbucket.org/tribunl/tribunl-bitbucket-pipe
